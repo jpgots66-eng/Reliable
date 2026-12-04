@@ -128,9 +128,9 @@ body.cqopen #cq{display:block}
  <div class="row"><button class="btn" id="hm" aria-label="less">-</button><input id="hrs" type="number" inputmode="decimal" step="0.25" min="0" value="2"><button class="btn" id="hp" aria-label="more">+</button></div>
  <div class="hint">Count hours the same way you log them in the sheet. Be honest. Do not shave it to win the job.</div></div>
  <div class="field m12"><label for="wk">Hours I expect to actually work (optional)</label><input class="t" id="wk" type="number" inputmode="decimal" placeholder="Same as estimated"><div class="hint">For a job you can finish faster than you bill. The price stays on the billed hours. The customer never sees this. Log the real hours in the job log.</div></div>
- <div class="field" id="cN"><label>Crew on this job</label><div id="ckl"></div>
+ <details class="field" id="cN" open><summary style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:8px">Crew on this job<span id="cNs"></span></summary><div id="ckl"></div>
   <div class="rr" style="grid-template-columns:1fr 72px 44px;margin-top:8px"><input id="an" placeholder="Add a worker"><input id="ar" type="number" inputmode="decimal" placeholder="$/hr"><button id="aa" style="color:var(--gold)" aria-label="add worker">+</button></div>
-  <label class="ck" style="margin-top:6px"><span>Just for this job. Do not save to the roster.</span><input type="checkbox" id="at"></label></div>
+  <label class="ck" style="margin-top:6px"><span>Just for this job. Do not save to the roster.</span><input type="checkbox" id="at"></label></details>
  <div class="small" id="cinfo" style="margin:-4px 0 12px"></div>
  <div class="m3only" id="ld">
   <div class="stp" style="margin-top:4px">Step 1. The job</div>
@@ -339,6 +339,7 @@ function calc(){
 var ROS=[{n:'Paul',r:37,pc:1},{n:'Tre',r:37,pc:1},{n:'Heslington',r:20,pc:1.5},{n:'Luke',r:27,pc:1},{n:'Brendon',r:20,pc:1.4},{n:'Raul (guest)',r:30,pc:1}],SEL={Paul:1,Heslington:1},MODE=2;
 try{var _s=localStorage.getItem('rq_ros');if(_s){var _a=JSON.parse(_s);if(_a&&_a.length)ROS=_a}}catch(e){}
 try{if(localStorage.getItem('rq_pcv')!=='2'){var _r=JSON.parse(localStorage.getItem('rq_ros')||'null');if(_r&&_r.length){_r.forEach(function(p){if(p.n==='Heslington'&&(!(p.pc>0)||p.pc===1.15))p.pc=1.5});localStorage.setItem('rq_ros',JSON.stringify(_r));ROS=_r}localStorage.setItem('rq_pcv','2')}}catch(e){}
+(function(){var d=document.getElementById('cN');if(!d)return;try{if(localStorage.getItem('rq_cnd')==='0')d.open=false}catch(e){}d.addEventListener('toggle',function(){try{localStorage.setItem('rq_cnd',d.open?'1':'0')}catch(e){}})})();
 function saveRos(){try{localStorage.setItem('rq_ros',JSON.stringify(ROS.filter(function(p){return !p.t})))}catch(e){}}
 try{if(localStorage.getItem('rq_pcb')!=='1'){ROS.forEach(function(p){if(p.n==='Brendon'&&!(p.pc>0))p.pc=1.4});saveRos();localStorage.setItem('rq_pcb','1')}}catch(e){}
 try{if(localStorage.getItem('rq_rv')!=='3'){var _rt={Paul:37,Tre:37,Heslington:22,Luke:25,Brendon:20},_has={};ROS.forEach(function(p){if(_rt[p.n]!==undefined){p.r=_rt[p.n];_has[p.n]=1}});if(!_has.Tre)ROS.splice(1,0,{n:'Tre',r:37});saveRos();localStorage.setItem('rq_rv','3')}}catch(e){}
@@ -745,13 +746,16 @@ function hrpDash(d,CI){
  +(d.wa>0?'<div class="line" style="margin-top:2px"><span>Walk-away price <span class="small">(net $50/hr at projected hours)</span></span><b style="color:'+(d.pr>=d.wa?'var(--green)':'var(--red)')+'">'+usd(d.wa)+'</b></div>'+(d.pr<d.wa?'<div class="banner b-red"><b>Below the walk-away price.</b> At '+usd(d.pr)+' this job nets under $50 an hour. Quote at least '+usd(d.wa)+' or have a reason.</div>':'<div class="small" style="color:var(--green)">Price is '+usd(d.pr-d.wa)+' above the walk-away price.</div>'):'')
  +'<div class="small" style="margin-top:6px">Net per person: <b style="color:'+pc+'">'+sg(d.nph/n)+'/hr</b>. More people on the job means more crew cost and less net. The price stays the same.</div>';
 }
+var CHO=true;try{CHO=localStorage.getItem('rq_cho')!=='0'}catch(e){}
 function renderHrp(est,proj,CI,note,base,cxf,alt,dash){
  var el=$('hrp');if(!el)return;
+ var _cs=$('cNs');if(_cs)_cs.textContent=CI.empty?'':' ('+CI.names.join(' + ')+')';
  if(!(est>0)){el.innerHTML='';return}
  var r1=function(x){return Math.round(x*10)/10},over=proj>est*1.2,col=over?'var(--gold)':(proj<est-0.05?'var(--green)':'var(--fg)');
- var h='<div class="g2"><div class="bx"><small>Estimate</small><b>'+r1(est)+' hrs</b><span>What the price is built on</span></div><div class="bx"><small>Projected, '+esc(CI.empty?'standard team':CI.names.join(' + '))+'</small><b style="color:'+col+'">'+r1(proj)+' hrs</b><span>'+(note+'. Pace does not change the price.')+'</span></div></div>'+hrpDash(dash,CI)+'<div class="chs">';
+ var h='<div class="g2"><div class="bx"><small>Estimate</small><b>'+r1(est)+' hrs</b><span>What the price is built on</span></div><div class="bx"><small>Projected, '+esc(CI.empty?'standard team':CI.names.join(' + '))+'</small><b style="color:'+col+'">'+r1(proj)+' hrs</b><span>'+(note+'. Pace does not change the price.')+'</span></div></div>'+hrpDash(dash,CI)+'<details class="pdt"'+(CHO?' open':'')+'><summary style="margin:12px 0 6px;font-size:13px;letter-spacing:.5px;text-transform:uppercase">People, net by person ('+esc(CI.empty?'nobody picked':CI.names.join(' + '))+')</summary><div class="chs">';
  ROS.forEach(function(p){var ph=base*Math.max(paceOf(p),cxf),on=SEL[p.n]&&CI.n===1&&!CI.empty;h+='<button type="button" style="'+(alt&&alt[p.n]?'border-left:5px solid '+alt[p.n].c:'')+'" class="ch'+(on?' on':'')+'" data-p="'+esc(p.n)+'"><b>'+esc(p.n)+' '+r1(ph)+' hrs</b>$'+Math.round(p.r)+'/hr, crew cost '+usd(ph*p.r)+(alt&&alt[p.n]?'<br>Net <span style="color:'+(alt[p.n].nph>=50?'var(--green)':'var(--red)')+'">'+(alt[p.n].net<0?'-':'')+usd(Math.abs(alt[p.n].net))+', '+(alt[p.n].nph<0?'-':'')+usd(Math.abs(alt[p.n].nph))+'/hr</span>':'')+'</button>'});
- el.innerHTML=h+'</div>'+(alt?'<div class="small" style="margin-top:6px">Left edge: green = labor at the floor or better. Gold = labor under the floor, net still over $50 an hour. Red = net under $50 an hour.</div>':'');
+ el.innerHTML=h+'</div>'+(alt?'<div class="small" style="margin-top:6px">Left edge: green = labor at the floor or better. Gold = labor under the floor, net still over $50 an hour. Red = net under $50 an hour.</div>':'')+'</details>';
+ var _pd=el.querySelector('.pdt');if(_pd)_pd.addEventListener('toggle',function(){CHO=_pd.open;try{localStorage.setItem('rq_cho',CHO?'1':'0')}catch(e){}});
  Array.prototype.forEach.call(el.querySelectorAll('.ch'),function(b){b.onclick=function(){var n=b.getAttribute('data-p');SEL={};SEL[n]=1;renderPick();calc()}});
 }
 function baseFactor(fb){return CXV>0?(num('c'+CXV)||1):(fb>0?fb:1)}
