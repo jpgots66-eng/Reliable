@@ -106,6 +106,24 @@ body.cqopen #cq{display:block}
  <label style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600">Quote view</label>
  <div class="seg" id="qvseg" style="margin-top:6px;margin-bottom:6px"><button data-v="cust" class="on">Customer</button><button data-v="broker">Broker</button><button data-v="int">Internal detail</button><button data-v="team">Team sheet</button></div>
  <div class="small" id="qvhint" style="margin:0 0 12px"></div>
+<button class="cb" id="cqb" style="padding:16px;font-size:18px">Create customer quote</button>
+<div class="small" id="cqn" style="margin:6px 0 12px;padding:0 4px">Dollar line items and the total. No rates or margins. Turn on Quote to a broker to show hours.</div>
+ <div id="qset">
+ <label style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600;display:block;margin:6px 0">Quote settings</label>
+ <div class="field m12"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1522;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div><div style="font-size:16px;font-weight:700">Quote to a broker</div><div class="small">Shows the hours and the added-time line on the customer quote.</div></div><label class="sw" style="margin:0"><input type="checkbox" id="bk"><span class="sl"></span></label></div></div>
+ <div class="field" id="mkblk"><div style="background:#0b1522;border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div style="font-size:16px;font-weight:700">Markup on materials and subs</div><div class="small">Your profit on what you buy. The customer sees one price.</div></div>
+  <label class="sw gr" style="margin:0"><input type="checkbox" id="mkon"><span class="sl"></span></label></div>
+  <div id="mkrow" style="display:none;margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><label for="mks" style="margin:0">Markup</label><b id="mksv" style="font-size:22px;color:var(--gold)">0%</b></div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="mkm" aria-label="less markup" style="width:46px;height:44px;font-size:24px">-</button><input id="mks" type="range" min="0" max="30" step="1" value="0" style="flex:1;min-width:0;height:36px;accent-color:#d7b45a"><button class="btn" id="mkp" aria-label="more markup" style="width:46px;height:44px;font-size:24px">+</button></div></div>
+ </div></div>
+ <div class="field m12"><div id="emrow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1522;border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+  <div><div style="font-size:16px;font-weight:700">Emergency / time-sensitive</div><div class="small" id="emsub">Tier 2. Customer needs us fast.</div></div>
+  <label class="sw" style="margin:0"><input type="checkbox" id="em"><span class="sl"></span></label></div></div>
+ <div class="field"><div style="display:flex;justify-content:space-between;align-items:baseline"><label for="dsc" style="margin:0">Discount (off the total price)</label><b id="dscv" style="font-size:22px;color:var(--gold)">0%</b></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="dm" aria-label="less discount" style="width:46px;height:44px;font-size:24px">-</button><input id="dsc" type="range" min="0" max="50" step="1" value="0" style="flex:1;min-width:0;height:36px;accent-color:#d7b45a"><button class="btn" id="dp" aria-label="more discount" style="width:46px;height:44px;font-size:24px">+</button></div>
+  <div class="hint" id="dsch">Slide it to offer a discount. Labor per hour and net revenue below update with it.</div></div>
+ </div>
  <div class="field m12"><label for="hrs">Estimated hours</label>
  <div class="row"><button class="btn" id="hm" aria-label="less">-</button><input id="hrs" type="number" inputmode="decimal" step="0.25" min="0" value="2"><button class="btn" id="hp" aria-label="more">+</button></div>
  <div class="hint">Count hours the same way you log them in the sheet. Be honest. Do not shave it to win the job.</div></div>
@@ -139,30 +157,15 @@ body.cqopen #cq{display:block}
   <div class="field"><label for="mat">Materials (your cost)</label><input class="t" id="mat" type="number" inputmode="decimal" min="0" placeholder="0"></div>
   <div class="field"><label for="sub">Subs (your cost)</label><input class="t" id="sub" type="number" inputmode="decimal" min="0" placeholder="0"></div>
  </div>
- <div class="field" id="mkblk"><div style="background:#0b1522;border:1px solid var(--line);border-radius:10px;padding:10px 12px">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div style="font-size:16px;font-weight:700">Markup on materials and subs</div><div class="small">Your profit on what you buy. The customer sees one price.</div></div>
-  <label class="sw gr" style="margin:0"><input type="checkbox" id="mkon"><span class="sl"></span></label></div>
-  <div id="mkrow" style="display:none;margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><label for="mks" style="margin:0">Markup</label><b id="mksv" style="font-size:22px;color:var(--gold)">0%</b></div>
-   <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="mkm" aria-label="less markup" style="width:46px;height:44px;font-size:24px">-</button><input id="mks" type="range" min="0" max="30" step="1" value="0" style="flex:1;min-width:0;height:36px;accent-color:#d7b45a"><button class="btn" id="mkp" aria-label="more markup" style="width:46px;height:44px;font-size:24px">+</button></div></div>
- </div></div>
  <div class="g">
   <div class="field"><label for="trv">Trip / travel cost</label><input class="t" id="trv" type="number" inputmode="decimal" min="0" placeholder="0"></div>
   <div class="field"><label for="src">Source</label><select class="t" id="src"><option>Direct</option><option>Senior neighbor</option><option>Blackstone</option><option>National Facilities Direct</option><option>Golden Gears</option><option>Powerhouse</option><option>Spartan</option><option>Other broker</option></select></div>
  </div>
- <div class="field m12"><div id="emrow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1522;border:1px solid var(--line);border-radius:10px;padding:10px 12px">
-  <div><div style="font-size:16px;font-weight:700">Emergency / time-sensitive</div><div class="small" id="emsub">Tier 2. Customer needs us fast.</div></div>
-  <label class="sw" style="margin:0"><input type="checkbox" id="em"><span class="sl"></span></label></div></div>
- <div class="field"><div style="display:flex;justify-content:space-between;align-items:baseline"><label for="dsc" style="margin:0">Discount (off the total price)</label><b id="dscv" style="font-size:22px;color:var(--gold)">0%</b></div>
-  <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn" id="dm" aria-label="less discount" style="width:46px;height:44px;font-size:24px">-</button><input id="dsc" type="range" min="0" max="50" step="1" value="0" style="flex:1;min-width:0;height:36px;accent-color:#d7b45a"><button class="btn" id="dp" aria-label="more discount" style="width:46px;height:44px;font-size:24px">+</button></div>
-  <div class="hint" id="dsch">Slide it to offer a discount. Labor per hour and net revenue below update with it.</div></div>
  <div class="field"><label for="cust">Customer name</label><input class="t" id="cust" type="text" placeholder="Name"></div>
- <div class="field m12"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b1522;border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div><div style="font-size:16px;font-weight:700">Quote to a broker</div><div class="small">Shows the hours and the added-time line on the customer quote.</div></div><label class="sw" style="margin:0"><input type="checkbox" id="bk"><span class="sl"></span></label></div></div>
  <div class="field" style="margin-bottom:0"><label for="scope">Description of work (the customer sees this)</label><textarea class="t" id="scope" rows="3" placeholder="What we will do, in plain words" style="font-family:inherit;resize:vertical"></textarea></div>
 </div>
 
 <div class="card res" id="res"></div>
-<button class="cb" id="cqb" style="padding:16px;font-size:18px">Create customer quote</button>
-<div class="small" id="cqn" style="margin-top:-6px;padding:0 4px">Dollar line items and the total. No rates or margins. Turn on Quote to a broker to show hours.</div>
 
 <div class="card"><h2>If the job runs over</h2>
  <div class="small" id="ovt">Top line: labor money earned for every hour you actually work. Green means you earned the full rate for this job ($150, or $225 for emergencies). The white line is that rate. Second line: net revenue, what is left after materials, subs, travel and paying for the labor.</div>
@@ -333,12 +336,13 @@ function calc(){
  $('lg').innerHTML=g;
 }
 ['hrs','mat','sub','trv','src','cust','fl','th','mu','cap','rv','mc','mb','wk','sr','lr','bk','er','vf','em','dsc'].forEach(function(i){$(i).addEventListener('input',calc)});
-var ROS=[{n:'Paul',r:37},{n:'Tre',r:37},{n:'Heslington',r:22,pc:1.5},{n:'Luke',r:25},{n:'Brendon',r:20,pc:1.4},{n:'Raul (guest)',r:28}],SEL={Paul:1,Heslington:1},MODE=2;
+var ROS=[{n:'Paul',r:37,pc:1},{n:'Tre',r:37,pc:1},{n:'Heslington',r:20,pc:1.5},{n:'Luke',r:27,pc:1},{n:'Brendon',r:20,pc:1.4},{n:'Raul (guest)',r:30,pc:1}],SEL={Paul:1,Heslington:1},MODE=2;
 try{var _s=localStorage.getItem('rq_ros');if(_s){var _a=JSON.parse(_s);if(_a&&_a.length)ROS=_a}}catch(e){}
 try{if(localStorage.getItem('rq_pcv')!=='2'){var _r=JSON.parse(localStorage.getItem('rq_ros')||'null');if(_r&&_r.length){_r.forEach(function(p){if(p.n==='Heslington'&&(!(p.pc>0)||p.pc===1.15))p.pc=1.5});localStorage.setItem('rq_ros',JSON.stringify(_r));ROS=_r}localStorage.setItem('rq_pcv','2')}}catch(e){}
 function saveRos(){try{localStorage.setItem('rq_ros',JSON.stringify(ROS.filter(function(p){return !p.t})))}catch(e){}}
 try{if(localStorage.getItem('rq_pcb')!=='1'){ROS.forEach(function(p){if(p.n==='Brendon'&&!(p.pc>0))p.pc=1.4});saveRos();localStorage.setItem('rq_pcb','1')}}catch(e){}
 try{if(localStorage.getItem('rq_rv')!=='3'){var _rt={Paul:37,Tre:37,Heslington:22,Luke:25,Brendon:20},_has={};ROS.forEach(function(p){if(_rt[p.n]!==undefined){p.r=_rt[p.n];_has[p.n]=1}});if(!_has.Tre)ROS.splice(1,0,{n:'Tre',r:37});saveRos();localStorage.setItem('rq_rv','3')}}catch(e){}
+try{if(localStorage.getItem('rq_rv')!=='4'){var _d={Paul:[37,1],Tre:[37,1],Heslington:[20,1.5],Luke:[27,1],Brendon:[20,1.4],'Raul (guest)':[30,1]},_h={};ROS.forEach(function(p){if(_d[p.n]){p.r=_d[p.n][0];p.pc=_d[p.n][1];_h[p.n]=1}});var _ix=0;['Paul','Tre','Heslington','Luke','Brendon','Raul (guest)'].forEach(function(n){if(!_h[n]){ROS.splice(Math.min(_ix,ROS.length),0,{n:n,r:_d[n][0],pc:_d[n][1]})}_ix++});saveRos();localStorage.setItem('rq_rv','4')}}catch(e){}
 function rateOf(n){for(var i=0;i<ROS.length;i++)if(ROS[i].n===n)return ROS[i].r;return null}
 function crewNote(CI,F,FB){
  var c='$'+Math.round(CI.cost),sd='$'+CI.std;
